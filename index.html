@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thela: rate your street food carts (prototype)</title>
+<meta name="claude:search" content="Clickable mobile prototype of a minimal street food cart rating app for one Indian neighbourhood. Browse carts by dish and veg preference, see best-for picks and written reviews, rate several dishes from one cart on a single screen, and add a missing cart with a photo. Score shown as a ring. Similar to a local Yelp or Zomato for street vendors.">
+<style>
+:root{--bg:#f6f6f7;--sf:#fff;--ink:#111214;--mu:#6a6f75;--ln:#e6e7e9;--gn:#1f9d55;--am:#e0a000;--rd:#d64545;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f11;--sf:#17181b;--ink:#f2f2f3;--mu:#9a9fa5;--ln:#2a2c30;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0f11;--sf:#17181b;--ink:#f2f2f3;--mu:#9a9fa5;--ln:#2a2c30;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:430px;margin:0 auto;padding:14px 16px 56px}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+h2{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+h3{font-size:16px;font-weight:650;margin:22px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.03em}
+.sub{color:var(--mu);font-size:13px}
+.ghost{border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:7px 14px;font-weight:600;font-size:14px}
+.how{display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 0 16px;color:var(--mu);font-size:13px}
+.how span{white-space:nowrap}
+input[type=text],textarea{width:100%;border:1px solid var(--ln);border-radius:14px;padding:13px 14px;background:var(--sf);color:var(--ink);font:inherit;margin:0 0 10px}
+textarea{resize:none;height:76px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:2px 16px}
+.chips.wrap{flex-wrap:wrap;overflow:visible;margin:0 0 10px;padding:0}
+.chip{flex:none;border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:7px 14px;font-weight:550}
+.chip.on{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+.best{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 6px;padding:2px 16px}
+.bc{flex:none;width:150px;text-align:left;border-radius:16px;padding:12px;background:var(--sf);border:1px solid var(--ln)}
+.bc small{display:block;color:var(--mu);font-size:12px}
+.bc b{display:block;font-size:15px;margin:2px 0}
+.card{display:flex;gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:12px;margin:0 0 12px;align-items:flex-start}
+.open{flex:1;min-width:0;display:flex;gap:12px;text-align:left}
+.tile{flex:none;width:68px;height:68px;border-radius:14px;display:grid;place-items:center;font-size:32px}
+.mid{flex:1;min-width:0}
+.mid b{display:block;font-size:16px;letter-spacing:-.01em}
+.q{display:block;font-size:13px;margin-top:6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.rate{border:1px solid var(--ink);border-radius:16px;padding:4px 12px;font-weight:650;font-size:13px}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border-radius:8px;padding:2px 8px;margin:5px 5px 0 0}
+.v2{display:inline-block;font-size:11px;font-weight:650;border:1px dashed var(--mu);color:var(--mu);border-radius:12px;padding:0 7px;margin-left:6px;vertical-align:middle}
+.ring{--c:var(--ln);--p:0;width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--ln) 0);display:grid;place-items:center;position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:calc(var(--s)*.1);background:var(--sf);border-radius:50%}
+.ring span{position:relative;font-weight:700;font-size:calc(var(--s)*.28)}
+.ring.g{--c:var(--gn)}.ring.w{--c:var(--am)}.ring.b{--c:var(--rd)}
+.btn{display:block;width:100%;background:var(--ink);color:var(--sf);border-radius:16px;padding:15px;font-weight:700;font-size:16px;text-align:center;text-decoration:none;margin:10px 0 0}
+.btn.alt{background:var(--sf);color:var(--ink);border:1px solid var(--ln)}
+.btn[disabled]{opacity:.35;cursor:default}
+.two{display:flex;gap:10px}.two .btn{margin-top:10px}
+.hero{height:170px;border-radius:22px;display:grid;place-items:center;font-size:72px;margin:6px 0 16px}
+.score{display:flex;align-items:center;gap:16px;margin:16px 0 4px}
+.dr{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.dr>span:first-child{width:90px;font-weight:600}
+.meter{flex:1;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.rev{border-top:1px solid var(--ln);padding:14px 0}
+.rev p{margin:6px 0 4px}
+.rh{display:flex;justify-content:space-between;gap:8px}
+.lk{font-size:12px;color:var(--mu);text-decoration:underline}
+.drow{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px;margin:0 0 10px}
+.dn{font-weight:650;margin-bottom:8px}.dn .sub{display:block;font-weight:400}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--ln);border-radius:12px;padding:9px 0;font-weight:600;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+.photo{width:100%;height:110px;border:1.5px dashed var(--mu);border-radius:18px;display:grid;place-items:center;color:var(--mu);font-weight:600;margin:10px 0}
+.photo.on{border-style:solid;border-color:var(--gn);color:var(--gn)}
+.nb{display:flex;gap:10px;margin:6px 0 4px}
+.nb button{flex:1;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:8px;font-size:12px;text-align:left}
+.nb .tile{width:100%;height:46px;font-size:22px;margin-bottom:4px}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.note{font-size:12.5px;color:var(--mu);margin:16px 2px 0}
+.ghost.dash{border-style:dashed;color:var(--mu)}
+.pt{flex:none;width:104px;height:104px;border-radius:14px;display:grid;place-items:center;font-size:34px;position:relative;color:#16181a}
+.pt small{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:650}
+.pt.s{width:88px;height:88px;font-size:28px;margin:8px 0 2px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}
+.hd h3{margin:0}
+.mini{display:flex;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:var(--sf)}
+.mini button{padding:5px 11px;font-size:13px;font-weight:600}
+.mini button.on{background:var(--ink);color:var(--sf)}
+.area{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:15px;margin:8px 0 2px}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px;margin:8px 0 12px}
+.ar{display:flex;justify-content:space-between;width:100%;padding:11px 2px;border-top:1px solid var(--ln);text-align:left}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--sf);padding:10px 16px;border-radius:24px;font-weight:600;z-index:5;max-width:90%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DISHES=['Momos','Pani puri','Chaat','Kachori','Chai','Dosa','Jalebi'];
+const EM={'Momos':'🥟','Pani puri':'💧','Chaat':'🥗','Kachori':'🫓','Chai':'🍵','Dosa':'🌯','Jalebi':'🍥'};
+const ALIAS={golgappa:'Pani puri',puchka:'Pani puri',gupchup:'Pani puri',dimsum:'Momos',tea:'Chai'};
+const VEG={veg:'Veg',non:'Non-veg',both:'Veg and non-veg'};
+const V={y:'👍',m:'🤔',n:'👎'};
+const AREAS=['Raja Park','C-Scheme','Bani Park','Malviya Nagar','Vaishali Nagar','Mansarovar','Johari Bazaar'];
+const PR={1:'₹40–80',2:'₹40–70',3:'₹30–70',4:'₹20–40',5:'₹20–50',6:'₹10–20',7:'₹60–120',8:'₹50–100'};
+const PH={menu:['📋','Menu','#fff3b5'],food:['🍽️','Food','#ffe3bd'],cart:['🛒','Cart','#cfe8ff']};
+const LINK='https://ayushkabra.github.io/thelafoodcarts/';
+const COL=['#ffe3bd','#cfe8ff','#dcf2cf','#ffd3da','#e8dcff','#fff3b5','#c6f0e5','#ffd8c2'];
+let carts=[
+{id:1,area:'Raja Park',name:'Raju Momos',land:'Opposite SBI ATM, Gate 2',veg:'both',claimed:1,r:{Momos:[41,6,3]},rv:[
+ {u:'Meera',ph:'food',reg:1,ago:'2 days ago',dv:{Momos:'y'},t:'Juicy filling and the red chutney has real kick. Queue moves fast.'},
+ {u:'Kabir',ph:'cart',reg:0,ago:'1 week ago',dv:{Momos:'y'},t:'First time here and already planning the second. Fried beats steamed.'},
+ {u:'Isha',reg:1,ago:'3 weeks ago',dv:{Momos:'m'},t:'Good, but they ran out of mayo by 8pm.'}]},
+{id:2,area:'Raja Park',name:'Raju Momos',land:'Behind the temple wall',veg:'veg',r:{Momos:[9,5,7]},rv:[
+ {u:'Dev',reg:0,ago:'4 days ago',dv:{Momos:'n'},t:'Not the Raju from the main gate. Thick wrappers, cold in the middle.'}]},
+{id:3,area:'C-Scheme',name:'Sharma Chaat Corner',land:'Main chowk, blue awning',veg:'veg',claimed:1,r:{Chaat:[52,8,2],'Pani puri':[30,9,1]},rv:[
+ {u:'Anita',ph:'menu',reg:1,ago:'5 days ago',dv:{Chaat:'y','Pani puri':'y'},t:'Dahi bhalla is the star. The pani puri water is properly spicy.'},
+ {u:'Rohan',reg:0,ago:'2 weeks ago',dv:{Chaat:'m'},t:'Tasty but a bit oily. Waited 15 minutes on Sunday.'}]},
+{id:4,area:'Bani Park',name:'Bhaiya Pani Puri',land:'Near the bus stand',veg:'veg',r:{'Pani puri':[38,4,2]},rv:[
+ {u:'Neha',reg:1,ago:'yesterday',dv:{'Pani puri':'y'},t:'Six flavours of water. Ask for the hing one.'}]},
+{id:5,area:'Raja Park',name:'Kachori Wale Baba',land:'Sweet lane corner',veg:'veg',r:{Kachori:[60,5,1],Jalebi:[22,3,0]},rv:[
+ {u:'Sameer',ph:'menu',reg:1,ago:'3 days ago',dv:{Kachori:'y',Jalebi:'y'},t:'Hot kachori at 8am with fresh jalebi. Gone by 10.'}]},
+{id:6,area:'Bani Park',name:'Sardarji Chai',land:'Park gate, left side',veg:'veg',r:{Chai:[27,10,4]},rv:[
+ {u:'Pooja',reg:0,ago:'6 days ago',dv:{Chai:'m'},t:'Strong and ginger forward. Sweet by default, so ask for less sugar.'}]},
+{id:7,area:'C-Scheme',name:'South Spice Dosa',land:'By the metro pillar',veg:'veg',r:{Dosa:[14,3,1]},rv:[
+ {u:'Karan',reg:1,ago:'1 week ago',dv:{Dosa:'y'},t:'Crisp dosa, proper sambar. Cleaner than most carts nearby.'}]},
+{id:8,area:'Malviya Nagar',name:'Momo Nation',land:'Lane 4 turning',veg:'non',r:{Momos:[2,1,0]},rv:[]}
+];
+const S={v:'home',f:'All',vg:'all',area:'Raja Park',ap:0,aq:'',q:'',ph:'',id:null,step:0,qr:0,rep:0,sel:[],dv:{},note:'',more:0,add:{photo:0,name:'',land:'',d:[],veg:''}};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const byId=i=>carts.find(c=>c.id===i);
+const nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function st(c,d){let y=0,m=0,o=0;const ks=d&&d!=='All'?[d]:Object.keys(c.r);ks.forEach(k=>{const a=c.r[k]||[0,0,0];y+=a[0];m+=a[1];o+=a[2]});const n=y+m+o;return{n:n,p:n?Math.round((y+.5*m)/n*100):0}}
+function ring(s,z){return s.n<5?`<div class="ring" style="--s:${z}px" title="New, fewer than 5 ratings"><span style="font-size:${Math.round(z*.22)}px">New</span></div>`:`<div class="ring ${s.p>=80?'g':s.p>=60?'w':'b'}" style="--s:${z}px;--p:${s.p}"><span>${s.p}%</span></div>`}
+function tile(c){return `<div class="tile" style="background:${COL[c.id%COL.length]}">${EM[Object.keys(c.r)[0]]||'🛒'}</div>`}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function nav(v,id){S.v=v;if(id)S.id=id;S.step=0;S.rep=0;S.sel=[];S.dv={};S.note='';S.ph='';S.more=0;if(v==='add')S.add={photo:0,name:'',land:'',d:[],veg:''};render();window.scrollTo(0,0)}
+function snip(c){const r=c.rv.find(x=>x.t);return r?`<span class="q">“${esc(r.t)}”</span>`:`<span class="q sub" style="font-style:normal">No written reviews yet</span>`}
+function list(){
+ let a=carts.filter(c=>(S.area==='All'||S.q.trim()||c.area===S.area)&&(S.f==='All'||c.r[S.f])&&(S.vg==='all'||(S.vg==='veg'?c.veg==='veg':c.veg!=='veg')));const q=S.q.trim().toLowerCase();
+ if(q){const al=ALIAS[q];a=a.filter(c=>c.name.toLowerCase().includes(q)||c.land.toLowerCase().includes(q)||nz(c.area).includes(nz(q))||Object.keys(c.r).some(d=>d.toLowerCase().includes(q)||d===al))}
+ a.sort((x,y)=>{const sx=st(x,S.f),sy=st(y,S.f);return ((sy.n>=5)-(sx.n>=5))||(sy.p-sx.p)});
+ if(!a.length)return `<p class="note">${S.q?'No carts match.':'No carts here yet.'} Know one? Add it below.</p>`;
+ return a.map(c=>`<div class="card"><button class="open" onclick="nav('cart',${c.id})">${tile(c)}<span class="mid"><b>${esc(c.name)}</b><span class="sub">${esc(c.land)}</span><span>${Object.keys(c.r).map(d=>`<span class="tag">${d}</span>`).join('')}<span class="tag">${VEG[c.veg]}</span>${PR[c.id]?`<span class="tag">${PR[c.id]}</span>`:''}</span>${snip(c)}</span></button><div class="side">${ring(st(c,S.f),48)}<button class="rate" onclick="nav('rate',${c.id})">Rate</button></div></div>`).join('');
+}
+function strip(){
+ const out=[];DISHES.forEach(d=>{let b=null;carts.forEach(c=>{if(c.r[d]&&(S.area==='All'||c.area===S.area)){const s=st(c,d);if(s.n>=5&&(!b||s.p>b.s.p))b={c:c,s:s}}});if(b)out.push(`<button class="bc" onclick="nav('cart',${b.c.id})"><small>Best for ${d}</small><b>${esc(b.c.name)}</b><small>${b.s.p}% would go back</small></button>`)});
+ return out.length?`<h3>Best for, right now</h3><div class="best">${out.join('')}</div>`:'';
+}
+function setF(f){S.f=f;render()}
+function setVg(v){S.vg=v;render()}
+function wa(c){const s=st(c);return 'https://wa.me/?text='+encodeURIComponent(c.name+', '+c.land+', '+c.area+'. '+(s.n<5?'New on Thela':s.p+'% would go back')+'. See it here: '+LINK)}
+function photos(c){const a=c.rv.filter(r=>r.ph);return a.length?`<h3>Photos (${a.length})</h3><div class="best">${a.map(r=>`<div class="pt" style="background:${PH[r.ph][2]}">${PH[r.ph][0]}<small>${PH[r.ph][1]}</small></div>`).join('')}</div>`:''}
+function setArea(a){S.area=a;S.ap=0;render()}
+function areaRows(){const q=nz(S.aq);return ['All'].concat(AREAS).filter(a=>a==='All'||nz(a).includes(q)).map(a=>{const n=a==='All'?carts.length:carts.filter(c=>c.area===a).length;return `<button class="ar" onclick="setArea('${a}')"><span>${a==='All'?'All of Jaipur':a}${a===S.area?' ✓':''}</span><span class="sub">${n?n+' carts':'No carts yet'}</span></button>`}).join('')}
+function areaPanel(){return `<div class="panel"><input type="text" placeholder="Search an area" value="${esc(S.aq)}" oninput="S.aq=this.value;$('arl').innerHTML=areaRows()" style="margin-bottom:6px" aria-label="Search areas"><div id="arl">${areaRows()}</div><p class="sub" style="margin-top:8px">Only Raja Park is in the pilot. More areas come later<span class="v2">v2</span></p></div>`}
+function ttl(){return S.q.trim()?'Search results':S.area==='All'?'All carts':'Carts in '+S.area}
+function setQ(v){S.q=v;$('list').innerHTML=list();$('hdt').textContent=ttl()}
+function home(){
+ return `<div class="bar"><span class="logo">Thela</span><span style="display:flex;gap:8px"><button class="ghost dash" onclick="S.qr=1;nav('cart',3)">Scan (demo)</button><button class="ghost" onclick="nav('add')">+ Add a cart</button></span></div>
+ <h1>Which cart is worth the walk?</h1>
+ <button class="area" onclick="S.ap=!S.ap;S.aq='';render()">📍 ${S.area==='All'?'All of Jaipur':S.area} ▾</button>
+ <p class="how"><span>🔎 Find by dish</span><span>👍 Rate in one tap</span><span>📷 Add missing carts</span></p>
+ ${S.ap?areaPanel():''}
+ <input type="text" placeholder="Search a cart, dish or area, try Bani Park" value="${esc(S.q)}" oninput="setQ(this.value)" aria-label="Search carts or dishes">
+ <div class="chips">${['All'].concat(DISHES).map(d=>`<button class="chip ${S.f===d?'on':''}" onclick="setF('${d}')">${EM[d]||''} ${d}</button>`).join('')}</div>
+ ${S.f==='All'&&!S.q&&S.vg==='all'?strip():''}
+ <div class="hd"><h3 id="hdt">${ttl()}</h3><div class="mini">${[['all','All'],['veg','Veg'],['non','Non-veg']].map(o=>`<button class="${S.vg===o[0]?'on':''}" onclick="setVg('${o[0]}')">${o[1]}</button>`).join('')}</div></div><div id="list">${list()}</div>
+ <button class="btn alt" onclick="nav('add')">Can’t find a cart? Add it</button>
+ <p class="note">Demo data for a made-up pilot zone, not real vendors. Photos are placeholders. A dashed tag marks ideas that are not in the pilot MVP.</p>`;
+}
+function rev(r){return `<div class="rev"><div class="rh"><b>${esc(r.u)}</b><span class="sub">${r.reg?'Regular':'First visit'}, ${r.ago}</span></div><div>${Object.keys(r.dv).map(d=>`<span class="tag">${EM[d]||''} ${d} ${V[r.dv[d]]}</span>`).join('')}</div>${r.ph?`<div class="pt s" style="background:${PH[r.ph][2]}">${PH[r.ph][0]}<small>${PH[r.ph][1]} photo</small></div>`:''}${r.t?`<p>${esc(r.t)}</p>`:''}<button class="lk" onclick="toast('Report sent to the team')">Report</button></div>`}
+function cart(){
+ const c=byId(S.id),s=st(c);
+ const dishes=Object.keys(c.r).map(d=>{const x=st(c,d);return `<div class="dr"><span>${d}</span><div class="meter"><i style="width:${x.n<5?0:x.p}%"></i></div><span class="sub">${x.n<5?'New':x.p+'%'}</span></div>`}).join('');
+ const banner=S.qr?`<div class="box" style="margin-top:0">Opened from QR sticker #${String(c.id).padStart(2,'0')}. No install, no login to look.</div>`:'';
+ const rp=S.rep?`<div class="box">${['Wrong place or photo','Closed for good','Duplicate of another cart'].map(t=>`<button class="btn alt" onclick="toast('Thanks, sent to the team');S.rep=0;render()">${t}</button>`).join('')}</div>`:'';
+ return `<div class="bar"><button class="ghost" onclick="S.qr=0;nav('home')">Back</button><span class="logo">Thela</span></div>${banner}
+ <div class="hero" style="background:${COL[c.id%COL.length]}">${EM[Object.keys(c.r)[0]]}</div>
+ <h2>${esc(c.name)}${c.claimed?'<span class="v2">Claimed by vendor (v2)</span>':''}</h2>
+ <p class="sub" style="margin-top:4px">${esc(c.land)}</p>
+ <span class="tag">${VEG[c.veg]}, as listed by users</span>${PR[c.id]?`<span class="tag">${PR[c.id]} a plate, as listed by users</span>`:''}
+ <div class="score">${ring(s,84)}<div><b style="font-size:17px">${s.n<5?'Not enough ratings yet':'would go back'}</b><p class="sub">${s.n<5?s.n+' so far, a score appears at 5':'from '+s.n+' ratings'}</p></div></div>
+ <button class="btn" onclick="nav('rate',${c.id})">Rate this cart</button>
+ <div class="two"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${26.8985+c.id*0.0004},${75.829+c.id*0.0003}">Navigate</a><a class="btn alt" target="_blank" rel="noopener" href="${wa(c)}">Share on WhatsApp</a></div><p style="margin-top:10px"><button class="lk" onclick="S.rep=!S.rep;render()">Report a problem with this listing</button></p>${rp}
+ ${photos(c)}<h3>Best for</h3>${dishes}
+ <h3>What people say (${c.rv.length})</h3>${c.rv.length?c.rv.map(rev).join(''):'<p class="sub">No reviews yet. Be the first to write one.</p>'}`;
+}
+function pick(d){const i=S.sel.indexOf(d);if(i<0)S.sel.push(d);else{S.sel.splice(i,1);delete S.dv[d]}render()}
+function setV(d,v){S.dv[d]=v;render()}
+function rate(){
+ const c=byId(S.id);
+ if(S.step===1){const s=st(c);return `<div class="bar"><span class="logo">Thela</span></div><h2>Thanks, that counts.</h2><div class="box">${esc(c.name)} is now at <b>${s.n<5?'New, '+s.n+' ratings':s.p+'% from '+s.n+' ratings'}</b>. Your review is at the top of the page.</div><button class="btn" onclick="nav('cart',${c.id})">See your review</button><button class="btn alt" onclick="nav('home')">Back to carts</button>`}
+ const own=Object.keys(c.r),opts=S.more?DISHES:own;
+ const chips=opts.map(d=>`<button class="chip ${S.sel.includes(d)?'on':''}" onclick="pick('${d}')">${EM[d]||''} ${d}</button>`).join('')+(S.more?'':`<button class="chip" onclick="S.more=1;render()">+ Other dish</button>`);
+ const rows=S.sel.map(d=>`<div class="drow"><div class="dn">${EM[d]||''} ${d}<span class="sub">Would you go back for this?</span></div><div class="seg">${[['y','👍 Yes'],['m','🤔 Maybe'],['n','👎 No']].map(o=>`<button class="${S.dv[d]===o[0]?'on':''}" onclick="setV('${d}','${o[0]}')">${o[1]}</button>`).join('')}</div></div>`).join('');
+ const ok=S.sel.length&&S.sel.every(d=>S.dv[d]);
+ return `<div class="bar"><button class="ghost" onclick="nav('cart',${c.id})">Cancel</button><span class="logo">Thela</span></div>
+ <h2>Rate ${esc(c.name)}</h2><p class="sub" style="margin-top:4px">Location check passed (simulated). One rating per cart every two weeks.</p>
+ <h3>What did you eat? Pick everything.</h3><div class="chips wrap">${chips}</div>
+ ${rows}
+ ${S.sel.length?`<h3>Anything to add? <span class="sub">Optional</span></h3><textarea maxlength="140" placeholder="One line for the next person, up to 140 characters" oninput="S.note=this.value">${esc(S.note)}</textarea><h3>Add a photo <span class="sub">Optional</span></h3><p class="sub" style="margin-bottom:8px">A menu board, your plate or the cart helps the next person trust this page.</p><div class="chips wrap">${Object.keys(PH).map(k=>`<button class="chip ${S.ph===k?'on':''}" onclick="S.ph=S.ph===k?'':k;render()">${PH[k][0]} ${PH[k][1]}</button>`).join('')}</div>${S.ph?`<div class="pt s" style="background:${PH[S.ph][2]}">${PH[S.ph][0]}<small>Photo added</small></div>`:''}`:''}
+ <button class="btn" ${ok?'':'disabled'} onclick="post()">${ok?'Post my rating':S.sel.length?'Tap a verdict for each dish':'Pick at least one dish'}</button>`;
+}
+function post(){const c=byId(S.id);S.sel.forEach(d=>{c.r[d]=c.r[d]||[0,0,0];c.r[d][{y:0,m:1,n:2}[S.dv[d]]]++});c.rv.unshift({u:'You',reg:0,ago:'Just now',dv:Object.assign({},S.dv),ph:S.ph,t:S.note.trim()});S.step=1;render()}
+function A(k,v){S.add[k]=v}
+function tg(d){const a=S.add.d,i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);render()}
+function add(){
+ const a=S.add;
+ return `<div class="bar"><button class="ghost" onclick="nav('home')">Cancel</button><span class="logo">Thela</span></div>
+ <h2>Add a cart</h2><p class="sub" style="margin-top:4px">You need to be standing at it. It goes live after the team approves.</p>
+ <p class="sub">Area: ${S.area==='All'?'Raja Park':S.area}, detected from your location (simulated).</p>
+ <button class="photo ${a.photo?'on':''}" onclick="S.add.photo=1;render()">${a.photo?'Photo taken ✓':'📷 Take a photo of the cart'}</button>
+ <h3>Already listed nearby?<span class="v2">v2</span></h3><p class="sub">Names repeat, photos don’t. Compare before adding. In the pilot the team merges duplicates by hand.</p>
+ <div class="nb">${carts.slice(0,3).map(c=>`<button onclick="nav('cart',${c.id})">${tile(c)}${esc(c.name)}</button>`).join('')}</div>
+ <h3>Details</h3>
+ <input type="text" placeholder="Cart name (blank if it has none)" value="${esc(a.name)}" oninput="A('name',this.value)">
+ <input type="text" placeholder="Landmark, e.g. opposite the ATM" value="${esc(a.land)}" oninput="A('land',this.value)">
+ <h3>What does it sell?</h3><div class="chips wrap">${DISHES.map(d=>`<button class="chip ${a.d.includes(d)?'on':''}" onclick="tg('${d}')">${EM[d]} ${d}</button>`).join('')}</div>
+ <h3>Veg or non-veg?</h3><div class="chips wrap">${Object.keys(VEG).map(k=>`<button class="chip ${a.veg===k?'on':''}" onclick="A('veg','${k}');render()">${VEG[k]}</button>`).join('')}</div>
+ <h3>Typical price per plate <span class="sub">Optional</span></h3><div class="chips wrap">${['Under ₹30','₹30–60','₹60–100','Above ₹100'].map(p=>`<button class="chip ${a.price===p?'on':''}" onclick="A('price','${p}');render()">${p}</button>`).join('')}</div>
+ <button class="btn" onclick="send()">Send for approval</button>`;
+}
+function send(){const a=S.add;if(!a.photo||!a.d.length||!a.veg||!a.land.trim()){toast('Add a photo, landmark, dishes and veg label');return}$('app').innerHTML=`<div class="bar"><span class="logo">Thela</span></div><h2>Sent for approval.</h2><div class="box">${esc(a.name||'Unnamed cart')} near ${esc(a.land)} will show up once the team checks it.</div><button class="btn" onclick="nav('home')">Back to carts</button>`}
+function render(){$('app').innerHTML=({home:home,cart:cart,rate:rate,add:add})[S.v]()}
+render();
+</script>
+</body>
+</html>
